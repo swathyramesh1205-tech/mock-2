@@ -51,6 +51,7 @@ export class Game {
 
     if (level === 1) {
       this.tutorialStep = 0;
+      this.nodes = [];
       const pots = this.potentiometers.pots;
       pots[0].target = 0.55;
       pots[1].target = 0.60;
@@ -58,6 +59,19 @@ export class Game {
       pots[3].target = 0.50;
     } else {
       this.tutorialStep = -1;
+      const pots = this.potentiometers.pots;
+      pots[0].target = level === 2 ? 0.25 : 0.85;
+      pots[1].target = level === 2 ? 0.78 : 0.20;
+      pots[2].target = level === 2 ? 0.62 : 0.90;
+      pots[3].target = level === 2 ? 0.35 : 0.15;
+
+      // Multiple confluence nodes for Level 2+
+      this.nodes = [
+        { x: this.width * 0.34, y: this.height * 0.26, radius: 11, phase: 0.0 },
+        { x: this.width * 0.50, y: this.height * 0.50, radius: 13, phase: 1.2 },
+        { x: this.width * 0.66, y: this.height * 0.74, radius: 11, phase: 2.4 },
+        { x: this.width * 0.78, y: this.height * 0.32, radius: 10, phase: 3.6 }
+      ];
     }
   }
 
@@ -170,6 +184,7 @@ export class Game {
     ctx.clearRect(0, 0, this.width, this.height);
 
     this.aqueducts.render(ctx, this.time);
+    this.renderNodes(ctx);
     this.balancer.render(ctx, this.aqueducts);
     this.motors.render(ctx);
     this.potentiometers.render(ctx);
@@ -272,6 +287,27 @@ export class Game {
     ctx.textAlign = "center";
     ctx.fillText(msg, this.width / 2, this.height - 45);
     ctx.restore();
+  }
+
+  renderNodes(ctx) {
+    if (!this.nodes || this.nodes.length === 0) return;
+    for (const n of this.nodes) {
+      const pulse = 0.55 + Math.sin(this.time * 3 + n.phase) * 0.35;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.radius + 5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(92, 242, 255, ${pulse * 0.25})`;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+      ctx.fillStyle = this.balancer.targetLocked ? "#5cf2ff" : "#16425b";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#8ff7ff";
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   renderOverlay(ctx) {

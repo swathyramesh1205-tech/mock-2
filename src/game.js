@@ -1,5 +1,6 @@
 import { BraidedAqueductSystem } from "./aqueduct.js";
 import { PotentiometerArray } from "./potentiometer.js";
+import { DualMotorSystem } from "./motors.js";
 
 export class Game {
   constructor(canvas, input, sound = null) {
@@ -17,6 +18,7 @@ export class Game {
 
     this.aqueducts = new BraidedAqueductSystem(this.width, this.height);
     this.potentiometers = new PotentiometerArray(this.width, this.height);
+    this.motors = new DualMotorSystem(this.width, this.height);
 
     this.player = {
       x: this.width * 0.2,
@@ -66,6 +68,7 @@ export class Game {
     this.time += dt;
     this.aqueducts.update(dt);
     this.potentiometers.update(dt, this.input);
+    this.motors.update(dt, this.potentiometers);
     this.updatePlayer(dt);
     this.input.endFrame();
   }
@@ -148,6 +151,7 @@ export class Game {
     ctx.clearRect(0, 0, this.width, this.height);
 
     this.aqueducts.render(ctx, this.time);
+    this.motors.render(ctx);
     this.potentiometers.render(ctx);
     this.renderPlayer(ctx);
     this.renderOverlay(ctx);

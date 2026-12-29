@@ -16,6 +16,14 @@ export class BraidedAqueductSystem {
       { x: width * 0.68, width: 46, archCount: 4, flowDir: -1 }
     ];
 
+    // Interconnected cross-link canals joining adjacent braided channels
+    this.interconnects = [
+      { x1: width * 0.18, ch1: 0, x2: width * 0.36, ch2: 1 },
+      { x1: width * 0.44, ch1: 1, x2: width * 0.60, ch2: 2 },
+      { x1: width * 0.56, ch1: 0, x2: width * 0.78, ch2: 1 },
+      { x1: width * 0.74, ch1: 1, x2: width * 0.90, ch2: 2 }
+    ];
+
     // Flowing water particles
     this.particles = Array.from({ length: 70 }, (_, i) => ({
       channelIdx: i % this.channels.length,
@@ -42,9 +50,37 @@ export class BraidedAqueductSystem {
 
   render(ctx, time) {
     this.renderDeltaBed(ctx);
+    this.renderInterconnects(ctx, time);
     this.renderChannels(ctx, time);
     this.renderParticles(ctx);
     this.renderBridges(ctx, time);
+  }
+
+  renderInterconnects(ctx, time) {
+    const pulse = 0.22 + Math.sin(time * 2.8) * 0.06;
+    for (const link of this.interconnects) {
+      const y1 = this.getChannelY(this.channels[link.ch1], link.x1);
+      const y2 = this.getChannelY(this.channels[link.ch2], link.x2);
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(link.x1, y1);
+      ctx.lineTo(link.x2, y2);
+
+      ctx.strokeStyle = "#19394f";
+      ctx.lineWidth = 34;
+      ctx.stroke();
+
+      ctx.strokeStyle = "#0c2e42";
+      ctx.lineWidth = 24;
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(56, 232, 255, ${pulse})`;
+      ctx.lineWidth = 8;
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   renderDeltaBed(ctx) {

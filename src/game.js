@@ -63,6 +63,8 @@ export class Game {
       pots[1].target = 0.60;
       pots[2].target = 0.45;
       pots[3].target = 0.50;
+      pots[4].target = 0.50;
+      pots[5].target = 0.55;
     } else {
       this.tutorialStep = -1;
       this.emp.interval = level === 3 ? 6.5 : 10.0;
@@ -73,6 +75,8 @@ export class Game {
       pots[1].target = level === 2 ? 0.78 : 0.20;
       pots[2].target = level === 2 ? 0.62 : 0.90;
       pots[3].target = level === 2 ? 0.35 : 0.15;
+      pots[4].target = level === 2 ? 0.50 : 0.75;
+      pots[5].target = level === 2 ? 0.70 : 0.30;
 
       // Multiple confluence nodes for Level 2+
       this.nodes = [

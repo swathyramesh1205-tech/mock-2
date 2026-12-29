@@ -13,10 +13,12 @@ export class PotentiometerArray {
     this.rTotal = 10000;
     this.rLoad = 50000;
     this.pots = [
-      { id: "P1", x: width - 190, y: 12, len: 110, value: 0.45, targetValue: 0.45, target: 0.65, label: "CH-1" },
-      { id: "P2", x: width - 190, y: height - 24, len: 110, value: 0.70, targetValue: 0.70, target: 0.50, label: "CH-2" },
-      { id: "P3", x: width - 330, y: 12, len: 110, value: 0.30, targetValue: 0.30, target: 0.80, label: "CH-3" },
-      { id: "P4", x: width - 330, y: height - 24, len: 110, value: 0.55, targetValue: 0.55, target: 0.40, label: "GATE" }
+      { id: "P1", x: width - 190, y: 12, len: 100, value: 0.45, targetValue: 0.45, target: 0.65, label: "CH-1" },
+      { id: "P2", x: width - 190, y: height - 24, len: 100, value: 0.70, targetValue: 0.70, target: 0.50, label: "CH-2" },
+      { id: "P3", x: width - 330, y: 12, len: 100, value: 0.30, targetValue: 0.30, target: 0.80, label: "CH-3" },
+      { id: "P4", x: width - 330, y: height - 24, len: 100, value: 0.55, targetValue: 0.55, target: 0.40, label: "GATE" },
+      { id: "P5", x: width - 470, y: 12, len: 100, value: 0.40, targetValue: 0.40, target: 0.60, label: "CH-4" },
+      { id: "P6", x: width - 470, y: height - 24, len: 100, value: 0.60, targetValue: 0.60, target: 0.50, label: "CH-5" }
     ];
   }
 
@@ -89,6 +91,8 @@ export class PotentiometerArray {
       if (input.wasPressed("Digit2")) this.selectedIdx = 1;
       if (input.wasPressed("Digit3")) this.selectedIdx = 2;
       if (input.wasPressed("Digit4")) this.selectedIdx = 3;
+      if (input.wasPressed("Digit5")) this.selectedIdx = 4;
+      if (input.wasPressed("Digit6")) this.selectedIdx = 5;
 
       const selected = this.pots[this.selectedIdx];
       if (selected && this.selectedIdx !== this.lockedIdx) {

@@ -1,14 +1,17 @@
 import { BraidedAqueductSystem } from "./aqueduct.js";
 
 export class Game {
-  constructor(canvas, input) {
+  constructor(canvas, input, sound = null) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
     this.input = input;
+    this.sound = sound;
 
     this.width = canvas.width;
     this.height = canvas.height;
+    this.started = false;
     this.paused = false;
+    this.level = 1;
     this.time = 0;
 
     this.aqueducts = new BraidedAqueductSystem(this.width, this.height);
@@ -28,7 +31,27 @@ export class Game {
     };
   }
 
+  startLevel(level = 1) {
+    this.level = level;
+    this.started = true;
+    this.paused = false;
+    this.player.x = this.width * 0.2;
+    this.player.y = this.height * 0.5;
+    this.player.vx = 0;
+    this.player.vy = 0;
+    this.player.voltage = 100;
+    this.player.surging = false;
+    this.player.surgeTimer = 0;
+  }
+
   update(dt) {
+    if (!this.started) {
+      this.time += dt;
+      this.aqueducts.update(dt);
+      this.input.endFrame();
+      return;
+    }
+
     if (this.input.wasPressed("KeyP")) {
       this.paused = !this.paused;
     }
@@ -64,6 +87,7 @@ export class Game {
       p.surging = true;
       p.surgeTimer = 0.25;
       p.voltage = Math.max(0, p.voltage - 25);
+      if (this.sound) this.sound.playSurge();
     }
 
     if (p.surging) {

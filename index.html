@@ -8,10 +8,50 @@
 </head>
 <body>
   <div id="game-container">
-    <canvas id="game-canvas" width="960" height="540"></canvas>
+    <div id="canvas-wrapper">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <div id="menu-overlay" class="overlay">
+        <div class="menu-card">
+          <h1>CONFLUENT CANAL VOLTAGE</h1>
+          <p class="subtitle">Navigate the braided delta aqueducts and harness the surge.</p>
+
+          <div class="level-select">
+            <span class="section-label">SELECT LEVEL</span>
+            <div class="level-buttons">
+              <button class="level-btn active" data-level="1">1. Delta Dawn</button>
+              <button class="level-btn" data-level="2">2. Twin Aqueducts</button>
+              <button class="level-btn" data-level="3">3. High Voltage</button>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="start-btn" class="primary-btn">START</button>
+            <button id="instructions-btn" class="secondary-btn">INSTRUCTIONS</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="instructions-overlay" class="overlay hidden">
+        <div class="menu-card">
+          <h2>INSTRUCTIONS</h2>
+          <ul class="instructions-list">
+            <li><strong>WASD / Arrow Keys:</strong> Steer your craft through the braided canals.</li>
+            <li><strong>Space:</strong> Trigger a Voltage Surge (costs 25% voltage, boosts speed).</li>
+            <li><strong>P:</strong> Pause or resume the game.</li>
+            <li><strong>Current:</strong> Canal currents gently push you downstream.</li>
+          </ul>
+          <button id="close-instructions-btn" class="primary-btn">BACK</button>
+        </div>
+      </div>
+    </div>
+
     <div id="hud">
       <div class="hud-title">CONFLUENT CANAL VOLTAGE</div>
-      <div class="hud-controls">WASD / Arrows: Move &nbsp;|&nbsp; Space: Surge &nbsp;|&nbsp; P: Pause</div>
+      <div class="hud-right">
+        <span class="hud-controls">WASD / Arrows: Move &nbsp;|&nbsp; Space: Surge &nbsp;|&nbsp; P: Pause</span>
+        <button id="sound-btn" class="sound-btn" aria-label="Toggle Sound">🔊 Sound: ON</button>
+      </div>
     </div>
   </div>
   <script type="module" src="src/main.js"></script>

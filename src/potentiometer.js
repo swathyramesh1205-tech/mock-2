@@ -5,6 +5,9 @@ export class PotentiometerArray {
     this.activeWiper = null;
 
     // Array of 4 interactive potentiometers along the bottom-right & top-right banks
+    this.vin = 12.0;
+    this.rTotal = 10000;
+    this.rLoad = 50000;
     this.pots = [
       { id: "P1", x: width - 190, y: 12, len: 110, value: 0.45, target: 0.65, label: "CH-1" },
       { id: "P2", x: width - 190, y: height - 24, len: 110, value: 0.70, target: 0.50, label: "CH-2" },
@@ -56,8 +59,17 @@ export class PotentiometerArray {
     pot.value = Math.max(0, Math.min(1, raw));
   }
 
+  computeVoltageDivision(pot) {
+    const alpha = Math.max(0, Math.min(1, pot.value));
+    const r1 = (1 - alpha) * this.rTotal;
+    const r2 = alpha * this.rTotal;
+    if (r2 === 0) return 0;
+    const rEq = (r2 * this.rLoad) / (r2 + this.rLoad);
+    return this.vin * (rEq / (r1 + rEq));
+  }
+
   getAverageVoltage() {
-    const sum = this.pots.reduce((acc, p) => acc + p.value, 0);
+    const sum = this.pots.reduce((acc, p) => acc + this.computeVoltageDivision(p) / this.vin, 0);
     return sum / this.pots.length;
   }
 
@@ -95,11 +107,16 @@ export class PotentiometerArray {
       ctx.strokeStyle = "#0b1824";
       ctx.stroke();
 
-      // Label
+      // Label & divided output voltage
+      const vOut = this.computeVoltageDivision(pot);
       ctx.fillStyle = "#84b6cf";
       ctx.font = "10px Segoe UI, sans-serif";
       ctx.textAlign = "right";
       ctx.fillText(pot.label, pot.x - 10, pot.y + 9);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = isMatched ? "#5cf2ff" : "#9ac6db";
+      ctx.fillText(`${vOut.toFixed(1)}V`, pot.x + pot.len + 10, pot.y + 9);
     }
   }
 }

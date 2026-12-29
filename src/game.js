@@ -219,6 +219,12 @@ export class Game {
     ctx.strokeStyle = "#2b6c8c";
     ctx.strokeRect(14, 8, 164, 20);
 
+    const avgV = (this.potentiometers.getAverageVoltage() * this.potentiometers.vin).toFixed(2);
+    ctx.fillStyle = "#9ac6db";
+    ctx.font = "11px Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(`DIV: ${avgV}V`, 188, 22);
+
     if (this.paused) {
       ctx.fillStyle = "rgba(7, 13, 20, 0.65)";
       ctx.fillRect(0, 0, this.width, this.height);

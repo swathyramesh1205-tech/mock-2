@@ -3,6 +3,7 @@ import { PotentiometerArray } from "./potentiometer.js";
 import { DualMotorSystem } from "./motors.js";
 import { ChannelBalancer } from "./balancer.js";
 import { EMPSystem } from "./emp.js";
+import { FloodgateSystem } from "./floodgates.js";
 
 export class Game {
   constructor(canvas, input, sound = null) {
@@ -23,6 +24,7 @@ export class Game {
     this.motors = new DualMotorSystem(this.width, this.height);
     this.balancer = new ChannelBalancer(this.width, this.height);
     this.emp = new EMPSystem(this.width, this.height);
+    this.floodgates = new FloodgateSystem(this.width, this.height);
 
     this.player = {
       x: this.width * 0.2,
@@ -98,6 +100,7 @@ export class Game {
     this.aqueducts.update(dt);
     this.potentiometers.update(dt, this.input);
     this.emp.update(dt, this.potentiometers, this.sound);
+    this.floodgates.update(dt, this.potentiometers, this.player);
     this.motors.update(dt, this.potentiometers);
     const wasLocked = this.balancer.targetLocked;
     this.balancer.update(dt, this.potentiometers, this.motors);
@@ -187,6 +190,7 @@ export class Game {
     ctx.clearRect(0, 0, this.width, this.height);
 
     this.aqueducts.render(ctx, this.time);
+    this.floodgates.render(ctx);
     this.renderNodes(ctx);
     this.balancer.render(ctx, this.aqueducts);
     this.motors.render(ctx);

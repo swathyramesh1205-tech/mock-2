@@ -48,6 +48,17 @@ export class Game {
     this.player.voltage = 100;
     this.player.surging = false;
     this.player.surgeTimer = 0;
+
+    if (level === 1) {
+      this.tutorialStep = 0;
+      const pots = this.potentiometers.pots;
+      pots[0].target = 0.55;
+      pots[1].target = 0.60;
+      pots[2].target = 0.45;
+      pots[3].target = 0.50;
+    } else {
+      this.tutorialStep = -1;
+    }
   }
 
   update(dt) {
@@ -76,6 +87,7 @@ export class Game {
     if (!wasLocked && this.balancer.targetLocked && this.sound) {
       this.sound.playSurge();
     }
+    this.updateTutorial();
     this.updatePlayer(dt);
     this.input.endFrame();
   }
@@ -163,6 +175,7 @@ export class Game {
     this.potentiometers.render(ctx);
     this.renderPlayer(ctx);
     this.renderOverlay(ctx);
+    this.renderTutorial(ctx);
   }
 
   renderCanal(ctx) {
@@ -218,6 +231,46 @@ export class Game {
     ctx.strokeStyle = "#d8faff";
     ctx.stroke();
 
+    ctx.restore();
+  }
+
+  updateTutorial() {
+    if (this.level !== 1 || this.tutorialStep < 0) return;
+
+    if (this.tutorialStep === 0 &&
+        (this.input.isDown("KeyW") || this.input.isDown("KeyA") ||
+         this.input.isDown("KeyS") || this.input.isDown("KeyD") ||
+         this.input.isDown("ArrowUp") || this.input.isDown("ArrowDown") ||
+         this.input.isDown("ArrowLeft") || this.input.isDown("ArrowRight"))) {
+      this.tutorialStep = 1;
+    } else if (this.tutorialStep === 1 && this.player.surging) {
+      this.tutorialStep = 2;
+    } else if (this.tutorialStep === 2 && this.balancer.targetLocked) {
+      this.tutorialStep = 3;
+    }
+  }
+
+  renderTutorial(ctx) {
+    if (this.level !== 1 || !this.started || this.tutorialStep < 0) return;
+
+    const messages = [
+      "TUTORIAL 1/3: Use WASD or Arrow Keys to steer through the canal.",
+      "TUTORIAL 2/3: Press SPACE to trigger a Voltage Surge.",
+      "TUTORIAL 3/3: Drag the sliders (or 1-4 + [ / ]) to the gold target notches.",
+      "TUTORIAL COMPLETE! Confluence stabilized."
+    ];
+    const msg = messages[this.tutorialStep] || "";
+    if (!msg) return;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(7, 13, 20, 0.82)";
+    ctx.fillRect(this.width / 2 - 270, this.height - 62, 540, 26);
+    ctx.strokeStyle = "#38e8ff";
+    ctx.strokeRect(this.width / 2 - 270, this.height - 62, 540, 26);
+    ctx.fillStyle = "#d8f3ff";
+    ctx.font = "12px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(msg, this.width / 2, this.height - 45);
     ctx.restore();
   }
 

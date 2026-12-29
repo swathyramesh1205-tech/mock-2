@@ -4,6 +4,9 @@ export class PotentiometerArray {
     this.height = height;
     this.activeWiper = null;
     this.selectedIdx = 0;
+    this.lastUsedIdx = 0;
+    this.lockedIdx = -1;
+    this.lockTimer = 0;
 
     // Array of 4 interactive potentiometers along the bottom-right & top-right banks
     this.vin = 12.0;
@@ -38,8 +41,11 @@ export class PotentiometerArray {
   onPointerDown(mx, my) {
     const pot = this.hitTest(mx, my);
     if (pot) {
+      const idx = this.pots.indexOf(pot);
+      if (idx === this.lockedIdx) return false;
       this.activeWiper = pot;
-      this.selectedIdx = this.pots.indexOf(pot);
+      this.selectedIdx = idx;
+      this.lastUsedIdx = idx;
       this.updateWiperValue(pot, mx);
       return true;
     }
@@ -61,7 +67,23 @@ export class PotentiometerArray {
     pot.targetValue = Math.max(0, Math.min(1, raw));
   }
 
+  lockLastUsed(duration = 3.0) {
+    this.lockedIdx = this.lastUsedIdx;
+    this.lockTimer = duration;
+    if (this.activeWiper === this.pots[this.lockedIdx]) {
+      this.activeWiper = null;
+    }
+  }
+
   update(dt, input) {
+    if (this.lockTimer > 0) {
+      this.lockTimer -= dt;
+      if (this.lockTimer <= 0) {
+        this.lockTimer = 0;
+        this.lockedIdx = -1;
+      }
+    }
+
     if (input) {
       if (input.wasPressed("Digit1")) this.selectedIdx = 0;
       if (input.wasPressed("Digit2")) this.selectedIdx = 1;
@@ -69,11 +91,12 @@ export class PotentiometerArray {
       if (input.wasPressed("Digit4")) this.selectedIdx = 3;
 
       const selected = this.pots[this.selectedIdx];
-      if (selected) {
+      if (selected && this.selectedIdx !== this.lockedIdx) {
         let delta = 0;
         if (input.isDown("BracketLeft") || input.isDown("Minus")) delta -= 1;
         if (input.isDown("BracketRight") || input.isDown("Equal")) delta += 1;
         if (delta !== 0) {
+          this.lastUsedIdx = this.selectedIdx;
           selected.targetValue = Math.max(0, Math.min(1, selected.targetValue + delta * 0.65 * dt));
         }
       }
@@ -100,13 +123,15 @@ export class PotentiometerArray {
   }
 
   render(ctx) {
-    for (const pot of this.pots) {
+    for (let i = 0; i < this.pots.length; i++) {
+      const pot = this.pots[i];
+      const isLocked = i === this.lockedIdx;
       const isMatched = Math.abs(pot.value - pot.target) < 0.08;
 
       // Track housing
       ctx.fillStyle = "rgba(8, 19, 29, 0.88)";
       ctx.fillRect(pot.x - 6, pot.y - 2, pot.len + 12, 16);
-      ctx.strokeStyle = isMatched ? "#5cf2ff" : "#2b6c8c";
+      ctx.strokeStyle = isLocked ? "#ff6b6b" : isMatched ? "#5cf2ff" : "#2b6c8c";
       ctx.lineWidth = 1.5;
       ctx.strokeRect(pot.x - 6, pot.y - 2, pot.len + 12, 16);
 

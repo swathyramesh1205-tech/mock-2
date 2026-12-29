@@ -2,6 +2,7 @@ import { BraidedAqueductSystem } from "./aqueduct.js";
 import { PotentiometerArray } from "./potentiometer.js";
 import { DualMotorSystem } from "./motors.js";
 import { ChannelBalancer } from "./balancer.js";
+import { EMPSystem } from "./emp.js";
 
 export class Game {
   constructor(canvas, input, sound = null) {
@@ -21,6 +22,7 @@ export class Game {
     this.potentiometers = new PotentiometerArray(this.width, this.height);
     this.motors = new DualMotorSystem(this.width, this.height);
     this.balancer = new ChannelBalancer(this.width, this.height);
+    this.emp = new EMPSystem(this.width, this.height);
 
     this.player = {
       x: this.width * 0.2,
@@ -95,6 +97,7 @@ export class Game {
     this.time += dt;
     this.aqueducts.update(dt);
     this.potentiometers.update(dt, this.input);
+    this.emp.update(dt, this.potentiometers, this.sound);
     this.motors.update(dt, this.potentiometers);
     const wasLocked = this.balancer.targetLocked;
     this.balancer.update(dt, this.potentiometers, this.motors);
@@ -188,6 +191,7 @@ export class Game {
     this.balancer.render(ctx, this.aqueducts);
     this.motors.render(ctx);
     this.potentiometers.render(ctx);
+    this.emp.render(ctx);
     this.renderPlayer(ctx);
     this.renderOverlay(ctx);
     this.renderTutorial(ctx);

@@ -67,16 +67,16 @@ export class Game {
       pots[5].target = 0.55;
     } else {
       this.tutorialStep = -1;
-      this.emp.interval = level === 4 ? 5.0 : level === 3 ? 6.5 : 10.0;
-      this.emp.timer = level === 4 ? 3.5 : level === 3 ? 4.0 : 6.0;
+      this.emp.interval = level === 5 ? 4.0 : level === 4 ? 5.0 : level === 3 ? 6.5 : 10.0;
+      this.emp.timer = level === 5 ? 3.0 : level === 4 ? 3.5 : level === 3 ? 4.0 : 6.0;
 
       const pots = this.potentiometers.pots;
-      pots[0].target = level === 4 ? 0.18 : level === 2 ? 0.25 : 0.85;
-      pots[1].target = level === 4 ? 0.88 : level === 2 ? 0.78 : 0.20;
-      pots[2].target = level === 4 ? 0.32 : level === 2 ? 0.62 : 0.90;
-      pots[3].target = level === 4 ? 0.76 : level === 2 ? 0.35 : 0.15;
-      pots[4].target = level === 4 ? 0.92 : level === 2 ? 0.50 : 0.75;
-      pots[5].target = level === 4 ? 0.22 : level === 2 ? 0.70 : 0.30;
+      pots[0].target = level === 5 ? 0.92 : level === 4 ? 0.18 : level === 2 ? 0.25 : 0.85;
+      pots[1].target = level === 5 ? 0.14 : level === 4 ? 0.88 : level === 2 ? 0.78 : 0.20;
+      pots[2].target = level === 5 ? 0.84 : level === 4 ? 0.32 : level === 2 ? 0.62 : 0.90;
+      pots[3].target = level === 5 ? 0.26 : level === 4 ? 0.76 : level === 2 ? 0.35 : 0.15;
+      pots[4].target = level === 5 ? 0.12 : level === 4 ? 0.92 : level === 2 ? 0.50 : 0.75;
+      pots[5].target = level === 5 ? 0.90 : level === 4 ? 0.22 : level === 2 ? 0.70 : 0.30;
 
       // Multiple confluence nodes for Level 2+
       this.nodes = [
@@ -85,6 +85,12 @@ export class Game {
         { x: this.width * 0.66, y: this.height * 0.74, radius: 11, phase: 2.4 },
         { x: this.width * 0.78, y: this.height * 0.32, radius: 10, phase: 3.6 }
       ];
+      if (level >= 5) {
+        this.nodes.push(
+          { x: this.width * 0.24, y: this.height * 0.72, radius: 12, phase: 4.5 },
+          { x: this.width * 0.84, y: this.height * 0.64, radius: 12, phase: 5.2 }
+        );
+      }
     }
   }
 

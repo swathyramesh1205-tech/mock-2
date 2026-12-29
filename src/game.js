@@ -18,6 +18,8 @@ export class Game {
     this.paused = false;
     this.level = 1;
     this.time = 0;
+    this.score = 0;
+    this.levelTimer = 0;
 
     this.aqueducts = new BraidedAqueductSystem(this.width, this.height);
     this.potentiometers = new PotentiometerArray(this.width, this.height);
@@ -45,6 +47,8 @@ export class Game {
     this.level = level;
     this.started = true;
     this.paused = false;
+    this.levelTimer = 0;
+    this.score = 0;
     this.player.x = this.width * 0.2;
     this.player.y = this.height * 0.5;
     this.player.vx = 0;
@@ -97,6 +101,12 @@ export class Game {
   update(dt) {
     if (!this.started) {
       this.time += dt;
+    this.levelTimer += dt;
+    if (this.balancer.targetLocked) {
+      this.score += Math.round(120 * dt);
+    } else {
+      this.score += Math.round(this.balancer.balanceScore * 20 * dt);
+    }
       this.aqueducts.update(dt);
       this.input.endFrame();
       return;
@@ -112,6 +122,12 @@ export class Game {
     }
 
     this.time += dt;
+    this.levelTimer += dt;
+    if (this.balancer.targetLocked) {
+      this.score += Math.round(120 * dt);
+    } else {
+      this.score += Math.round(this.balancer.balanceScore * 20 * dt);
+    }
     this.aqueducts.update(dt);
     this.potentiometers.update(dt, this.input);
     this.emp.update(dt, this.potentiometers, this.sound);
@@ -349,6 +365,20 @@ export class Game {
     ctx.font = "11px Segoe UI, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(`DIV: ${avgV}V`, 188, 22);
+
+    // Score & Timer
+    ctx.fillStyle = "#d8f3ff";
+    ctx.font = "bold 11px Segoe UI, sans-serif";
+    ctx.fillText(`SCORE: ${this.score}   TIME: ${this.levelTimer.toFixed(1)}s`, 14, 68);
+
+    // Motor Status summary
+    const mStatus = this.motors.motors
+      .filter((m) => !m.level4Only || this.level >= 4)
+      .map((m) => `${m.id}:${Math.round(m.rpm)}`)
+      .join("  ");
+    ctx.fillStyle = "#84b6cf";
+    ctx.font = "10px Segoe UI, sans-serif";
+    ctx.fillText(`MOTORS  ${mStatus}`, 14, 84);
 
     if (this.paused) {
       ctx.fillStyle = "rgba(7, 13, 20, 0.65)";

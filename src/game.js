@@ -1,4 +1,5 @@
 import { BraidedAqueductSystem } from "./aqueduct.js";
+import { PotentiometerArray } from "./potentiometer.js";
 
 export class Game {
   constructor(canvas, input, sound = null) {
@@ -15,6 +16,7 @@ export class Game {
     this.time = 0;
 
     this.aqueducts = new BraidedAqueductSystem(this.width, this.height);
+    this.potentiometers = new PotentiometerArray(this.width, this.height);
 
     this.player = {
       x: this.width * 0.2,
@@ -144,6 +146,7 @@ export class Game {
     ctx.clearRect(0, 0, this.width, this.height);
 
     this.aqueducts.render(ctx, this.time);
+    this.potentiometers.render(ctx);
     this.renderPlayer(ctx);
     this.renderOverlay(ctx);
   }

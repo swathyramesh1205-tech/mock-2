@@ -1,0 +1,105 @@
+export class PotentiometerArray {
+  constructor(width, height) {
+    this.width = width;
+    this.height = height;
+    this.activeWiper = null;
+
+    // Array of 4 interactive potentiometers along the bottom-right & top-right banks
+    this.pots = [
+      { id: "P1", x: width - 190, y: 12, len: 110, value: 0.45, target: 0.65, label: "CH-1" },
+      { id: "P2", x: width - 190, y: height - 24, len: 110, value: 0.70, target: 0.50, label: "CH-2" },
+      { id: "P3", x: width - 330, y: 12, len: 110, value: 0.30, target: 0.80, label: "CH-3" },
+      { id: "P4", x: width - 330, y: height - 24, len: 110, value: 0.55, target: 0.40, label: "GATE" }
+    ];
+  }
+
+  getWiperPos(pot) {
+    return {
+      x: pot.x + pot.value * pot.len,
+      y: pot.y + 6
+    };
+  }
+
+  hitTest(mx, my) {
+    for (const pot of this.pots) {
+      const w = this.getWiperPos(pot);
+      if (Math.hypot(mx - w.x, my - w.y) <= 14 ||
+          (mx >= pot.x - 6 && mx <= pot.x + pot.len + 6 && my >= pot.y - 6 && my <= pot.y + 18)) {
+        return pot;
+      }
+    }
+    return null;
+  }
+
+  onPointerDown(mx, my) {
+    const pot = this.hitTest(mx, my);
+    if (pot) {
+      this.activeWiper = pot;
+      this.updateWiperValue(pot, mx);
+      return true;
+    }
+    return false;
+  }
+
+  onPointerMove(mx) {
+    if (!this.activeWiper) return false;
+    this.updateWiperValue(this.activeWiper, mx);
+    return true;
+  }
+
+  onPointerUp() {
+    this.activeWiper = null;
+  }
+
+  updateWiperValue(pot, mx) {
+    const raw = (mx - pot.x) / pot.len;
+    pot.value = Math.max(0, Math.min(1, raw));
+  }
+
+  getAverageVoltage() {
+    const sum = this.pots.reduce((acc, p) => acc + p.value, 0);
+    return sum / this.pots.length;
+  }
+
+  render(ctx) {
+    for (const pot of this.pots) {
+      const isMatched = Math.abs(pot.value - pot.target) < 0.08;
+
+      // Track housing
+      ctx.fillStyle = "rgba(8, 19, 29, 0.88)";
+      ctx.fillRect(pot.x - 6, pot.y - 2, pot.len + 12, 16);
+      ctx.strokeStyle = isMatched ? "#5cf2ff" : "#2b6c8c";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(pot.x - 6, pot.y - 2, pot.len + 12, 16);
+
+      // Resistive track
+      ctx.fillStyle = "#12293b";
+      ctx.fillRect(pot.x, pot.y + 4, pot.len, 4);
+
+      // Active voltage fill
+      ctx.fillStyle = isMatched ? "#5cf2ff" : "#38e8ff";
+      ctx.fillRect(pot.x, pot.y + 4, pot.value * pot.len, 4);
+
+      // Target notch
+      const tx = pot.x + pot.target * pot.len;
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(tx - 1.5, pot.y + 1, 3, 10);
+
+      // Sliding wiper contact
+      const w = this.getWiperPos(pot);
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = this.activeWiper === pot ? "#ffffff" : "#8ff7ff";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#0b1824";
+      ctx.stroke();
+
+      // Label
+      ctx.fillStyle = "#84b6cf";
+      ctx.font = "10px Segoe UI, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(pot.label, pot.x - 10, pot.y + 9);
+    }
+  }
+}

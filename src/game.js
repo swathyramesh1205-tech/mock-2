@@ -98,7 +98,8 @@ export class Game {
         p.surging = false;
       }
     } else {
-      p.voltage = Math.min(100, p.voltage + 12 * dt);
+      const potBoost = 0.6 + this.potentiometers.getAverageVoltage() * 1.4;
+      p.voltage = Math.min(100, p.voltage + 12 * potBoost * dt);
     }
 
     const boost = p.surging ? 1.85 : 1;

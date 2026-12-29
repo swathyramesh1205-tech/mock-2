@@ -49,6 +49,34 @@ soundBtn.addEventListener("click", () => {
   soundBtn.textContent = enabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
 });
 
+function getCanvasCoords(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+    y: ((e.clientY - rect.top) / rect.height) * canvas.height
+  };
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  const pos = getCanvasCoords(e);
+  if (game.potentiometers.onPointerDown(pos.x, pos.y)) {
+    canvas.setPointerCapture(e.pointerId);
+    sound.playClick();
+  }
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  const pos = getCanvasCoords(e);
+  game.potentiometers.onPointerMove(pos.x);
+});
+
+canvas.addEventListener("pointerup", (e) => {
+  game.potentiometers.onPointerUp();
+  if (canvas.hasPointerCapture(e.pointerId)) {
+    canvas.releasePointerCapture(e.pointerId);
+  }
+});
+
 let lastTime = performance.now();
 
 function loop(now) {

@@ -13,18 +13,45 @@ export class FloodgateSystem {
       { x: width * 0.62, y: height * 0.24, vx: 52, r: 10 },
       { x: width * 0.82, y: height * 0.76, vx: 58, r: 11 }
     ];
+    this.hitCooldown = 0;
   }
 
-  update(dt, potentiometers, player, level = 1) {
+  update(dt, potentiometers, player, level = 1, sound = null) {
+    if (this.hitCooldown > 0) this.hitCooldown -= dt;
+
     // GATE potentiometer (index 3) controls floodgate opening
     const gateRatio = potentiometers.pots[3].value;
     for (const g of this.gates) {
       g.openRatio += (gateRatio - g.openRatio) * (1 - Math.exp(-8 * dt));
+
+      // Floodgate leaf collision when gate is not sufficiently open
+      const gap = g.h * g.openRatio;
+      const topH = (g.h - gap) * 0.5;
+      const leaves = [
+        { x: g.x - g.w / 2, y: g.y - g.h / 2, w: g.w, h: topH },
+        { x: g.x - g.w / 2, y: g.y + g.h / 2 - topH, w: g.w, h: topH }
+      ];
+      for (const leaf of leaves) {
+        if (leaf.h <= 1) continue;
+        const cx = Math.max(leaf.x, Math.min(player.x, leaf.x + leaf.w));
+        const cy = Math.max(leaf.y, Math.min(player.y, leaf.y + leaf.h));
+        const dx = player.x - cx;
+        const dy = player.y - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < player.radius) {
+          const nx = dist > 0 ? dx / dist : -1;
+          const ny = dist > 0 ? dy / dist : 0;
+          player.x = cx + nx * player.radius;
+          player.y = cy + ny * player.radius;
+          player.vx *= -0.4;
+          player.vy *= -0.4;
+        }
+      }
     }
 
     const speedMult = level >= 5 ? 2.2 : level === 4 ? 1.85 : level === 3 ? 1.55 : 1.0;
 
-    // Update moving obstacles & handle player deflection
+    // Update moving obstacles & handle player deflection + voltage drain
     for (const obs of this.obstacles) {
       obs.x += obs.vx * speedMult * dt;
       if (obs.x > this.width + 20) obs.x = -20;
@@ -38,8 +65,13 @@ export class FloodgateSystem {
         const ny = dy / dist;
         player.x = obs.x + nx * minDist;
         player.y = obs.y + ny * minDist;
-        player.vx += nx * 140;
-        player.vy += ny * 140;
+        player.vx += nx * 160;
+        player.vy += ny * 160;
+        if (this.hitCooldown <= 0) {
+          player.voltage = Math.max(0, player.voltage - 10);
+          this.hitCooldown = 0.6;
+          if (sound) sound.playClick();
+        }
       }
     }
   }

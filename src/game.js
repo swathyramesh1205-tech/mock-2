@@ -115,7 +115,7 @@ export class Game {
     this.aqueducts.update(dt);
     this.potentiometers.update(dt, this.input);
     this.emp.update(dt, this.potentiometers, this.sound);
-    this.floodgates.update(dt, this.potentiometers, this.player, this.level);
+    this.floodgates.update(dt, this.potentiometers, this.player, this.level, this.sound);
     this.motors.update(dt, this.potentiometers, this.level);
     const wasLocked = this.balancer.targetLocked;
     this.balancer.update(dt, this.potentiometers, this.motors);

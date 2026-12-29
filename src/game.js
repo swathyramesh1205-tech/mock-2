@@ -71,7 +71,11 @@ export class Game {
     this.aqueducts.update(dt);
     this.potentiometers.update(dt, this.input);
     this.motors.update(dt, this.potentiometers);
+    const wasLocked = this.balancer.targetLocked;
     this.balancer.update(dt, this.potentiometers, this.motors);
+    if (!wasLocked && this.balancer.targetLocked && this.sound) {
+      this.sound.playSurge();
+    }
     this.updatePlayer(dt);
     this.input.endFrame();
   }

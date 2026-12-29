@@ -65,6 +65,17 @@ export class ChannelBalancer {
     ctx.font = "10px Segoe UI, sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(`BAL: ${Math.round(this.balanceScore * 100)}%`, 188, 46);
+
+    if (this.targetLocked) {
+      ctx.fillStyle = "rgba(7, 13, 20, 0.72)";
+      ctx.fillRect(this.width / 2 - 170, 14, 340, 28);
+      ctx.strokeStyle = "#5cf2ff";
+      ctx.strokeRect(this.width / 2 - 170, 14, 340, 28);
+      ctx.fillStyle = "#5cf2ff";
+      ctx.font = "bold 12px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("TARGET LOCKED — CONFLUENCE STABILIZED", this.width / 2, 32);
+    }
     ctx.restore();
   }
 }

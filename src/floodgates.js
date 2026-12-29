@@ -15,16 +15,18 @@ export class FloodgateSystem {
     ];
   }
 
-  update(dt, potentiometers, player) {
+  update(dt, potentiometers, player, level = 1) {
     // GATE potentiometer (index 3) controls floodgate opening
     const gateRatio = potentiometers.pots[3].value;
     for (const g of this.gates) {
       g.openRatio += (gateRatio - g.openRatio) * (1 - Math.exp(-8 * dt));
     }
 
+    const speedMult = level === 3 ? 1.55 : 1.0;
+
     // Update moving obstacles & handle player deflection
     for (const obs of this.obstacles) {
-      obs.x += obs.vx * dt;
+      obs.x += obs.vx * speedMult * dt;
       if (obs.x > this.width + 20) obs.x = -20;
 
       const dx = player.x - obs.x;

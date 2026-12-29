@@ -56,6 +56,8 @@ export class Game {
     if (level === 1) {
       this.tutorialStep = 0;
       this.nodes = [];
+      this.emp.interval = 12.0;
+      this.emp.timer = 12.0;
       const pots = this.potentiometers.pots;
       pots[0].target = 0.55;
       pots[1].target = 0.60;
@@ -63,6 +65,9 @@ export class Game {
       pots[3].target = 0.50;
     } else {
       this.tutorialStep = -1;
+      this.emp.interval = level === 3 ? 6.5 : 10.0;
+      this.emp.timer = level === 3 ? 4.0 : 6.0;
+
       const pots = this.potentiometers.pots;
       pots[0].target = level === 2 ? 0.25 : 0.85;
       pots[1].target = level === 2 ? 0.78 : 0.20;
@@ -100,7 +105,7 @@ export class Game {
     this.aqueducts.update(dt);
     this.potentiometers.update(dt, this.input);
     this.emp.update(dt, this.potentiometers, this.sound);
-    this.floodgates.update(dt, this.potentiometers, this.player);
+    this.floodgates.update(dt, this.potentiometers, this.player, this.level);
     this.motors.update(dt, this.potentiometers);
     const wasLocked = this.balancer.targetLocked;
     this.balancer.update(dt, this.potentiometers, this.motors);

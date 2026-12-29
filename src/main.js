@@ -15,6 +15,7 @@ const resultSubtitle = document.getElementById("result-subtitle");
 const startBtn = document.getElementById("start-btn");
 const instructionsBtn = document.getElementById("instructions-btn");
 const closeInstructionsBtn = document.getElementById("close-instructions-btn");
+const nextLevelBtn = document.getElementById("next-level-btn");
 const restartBtn = document.getElementById("restart-btn");
 const menuBtn = document.getElementById("menu-btn");
 const soundBtn = document.getElementById("sound-btn");
@@ -33,10 +34,34 @@ refreshLevelLocks();
 
 game.onLevelEnd = (outcome, score, level) => {
   refreshLevelLocks();
-  resultTitle.textContent = outcome === "win" ? `LEVEL ${level} COMPLETE!` : "CONFLUENCE OVERLOAD";
-  resultSubtitle.textContent = `Score: ${score}`;
+  if (outcome === "win") {
+    const hasNext = level < 5;
+    resultTitle.textContent = hasNext ? `VICTORY — LEVEL ${level} COMPLETE!` : "VICTORY — ALL LEVELS COMPLETE!";
+    resultSubtitle.textContent = hasNext
+      ? `Score: ${score} — Ready to play Level ${level + 1}?`
+      : `Final Score: ${score} — Master Confluence stabilized!`;
+    nextLevelBtn.classList.toggle("hidden", !hasNext);
+    restartBtn.classList.toggle("primary-btn", !hasNext);
+    restartBtn.classList.toggle("secondary-btn", hasNext);
+  } else {
+    resultTitle.textContent = "CONFLUENCE OVERLOAD";
+    resultSubtitle.textContent = `Score: ${score}`;
+    nextLevelBtn.classList.add("hidden");
+    restartBtn.classList.add("primary-btn");
+    restartBtn.classList.remove("secondary-btn");
+  }
   resultOverlay.classList.remove("hidden");
 };
+
+nextLevelBtn.addEventListener("click", () => {
+  sound.playClick();
+  resultOverlay.classList.add("hidden");
+  selectedLevel = Math.min(5, game.level + 1);
+  levelButtons.forEach((b) => {
+    b.classList.toggle("active", Number(b.dataset.level) === selectedLevel);
+  });
+  game.startLevel(selectedLevel);
+});
 
 restartBtn.addEventListener("click", () => {
   sound.playClick();

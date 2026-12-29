@@ -22,7 +22,7 @@ export class FloodgateSystem {
       g.openRatio += (gateRatio - g.openRatio) * (1 - Math.exp(-8 * dt));
     }
 
-    const speedMult = level === 3 ? 1.55 : 1.0;
+    const speedMult = level >= 4 ? 1.85 : level === 3 ? 1.55 : 1.0;
 
     // Update moving obstacles & handle player deflection
     for (const obs of this.obstacles) {

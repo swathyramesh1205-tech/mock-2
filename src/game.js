@@ -67,16 +67,16 @@ export class Game {
       pots[5].target = 0.55;
     } else {
       this.tutorialStep = -1;
-      this.emp.interval = level === 3 ? 6.5 : 10.0;
-      this.emp.timer = level === 3 ? 4.0 : 6.0;
+      this.emp.interval = level === 4 ? 5.0 : level === 3 ? 6.5 : 10.0;
+      this.emp.timer = level === 4 ? 3.5 : level === 3 ? 4.0 : 6.0;
 
       const pots = this.potentiometers.pots;
-      pots[0].target = level === 2 ? 0.25 : 0.85;
-      pots[1].target = level === 2 ? 0.78 : 0.20;
-      pots[2].target = level === 2 ? 0.62 : 0.90;
-      pots[3].target = level === 2 ? 0.35 : 0.15;
-      pots[4].target = level === 2 ? 0.50 : 0.75;
-      pots[5].target = level === 2 ? 0.70 : 0.30;
+      pots[0].target = level === 4 ? 0.18 : level === 2 ? 0.25 : 0.85;
+      pots[1].target = level === 4 ? 0.88 : level === 2 ? 0.78 : 0.20;
+      pots[2].target = level === 4 ? 0.32 : level === 2 ? 0.62 : 0.90;
+      pots[3].target = level === 4 ? 0.76 : level === 2 ? 0.35 : 0.15;
+      pots[4].target = level === 4 ? 0.92 : level === 2 ? 0.50 : 0.75;
+      pots[5].target = level === 4 ? 0.22 : level === 2 ? 0.70 : 0.30;
 
       // Multiple confluence nodes for Level 2+
       this.nodes = [
@@ -110,7 +110,7 @@ export class Game {
     this.potentiometers.update(dt, this.input);
     this.emp.update(dt, this.potentiometers, this.sound);
     this.floodgates.update(dt, this.potentiometers, this.player, this.level);
-    this.motors.update(dt, this.potentiometers);
+    this.motors.update(dt, this.potentiometers, this.level);
     const wasLocked = this.balancer.targetLocked;
     this.balancer.update(dt, this.potentiometers, this.motors);
     if (!wasLocked && this.balancer.targetLocked && this.sound) {
@@ -202,7 +202,7 @@ export class Game {
     this.floodgates.render(ctx);
     this.renderNodes(ctx);
     this.balancer.render(ctx, this.aqueducts);
-    this.motors.render(ctx);
+    this.motors.render(ctx, this.level);
     this.potentiometers.render(ctx);
     this.emp.render(ctx);
     this.renderPlayer(ctx);

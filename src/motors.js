@@ -5,25 +5,30 @@ export class DualMotorSystem {
 
     this.motors = [
       { id: "M1", label: "MOTOR A", x: 70, y: height * 0.24, angle: 0, rpm: 0, voltage: 0 },
-      { id: "M2", label: "MOTOR B", x: 70, y: height * 0.76, angle: 0, rpm: 0, voltage: 0 }
+      { id: "M2", label: "MOTOR B", x: 70, y: height * 0.76, angle: 0, rpm: 0, voltage: 0 },
+      { id: "M3", label: "MOTOR C", x: 70, y: height * 0.50, angle: 0, rpm: 0, voltage: 0, level4Only: true }
     ];
   }
 
-  update(dt, potentiometers) {
+  update(dt, potentiometers, level = 1) {
     const pots = potentiometers.pots;
     const v1 = potentiometers.computeVoltageDivision(pots[0]);
     const v2 = potentiometers.computeVoltageDivision(pots[1]);
     const v3 = potentiometers.computeVoltageDivision(pots[2]);
     const v4 = potentiometers.computeVoltageDivision(pots[3]);
+    const v5 = potentiometers.computeVoltageDivision(pots[4]);
+    const v6 = potentiometers.computeVoltageDivision(pots[5]);
 
-    // Motor A responds to CH-1 & CH-2; Motor B responds to CH-3 & GATE
+    // Motor A: CH-1 & CH-2; Motor B: CH-3 & GATE; Motor C (Level 4): CH-4 & CH-5
     const targets = [
       (v1 + v2) * 0.5,
-      (v3 + v4) * 0.5
+      (v3 + v4) * 0.5,
+      (v5 + v6) * 0.5
     ];
 
     const smoothing = 1 - Math.exp(-6 * dt);
     this.motors.forEach((m, i) => {
+      if (m.level4Only && level < 4) return;
       m.voltage += (targets[i] - m.voltage) * smoothing;
       m.rpm = (m.voltage / potentiometers.vin) * 1800;
       const radPerSec = (m.rpm / 60) * Math.PI * 0.35;
@@ -31,8 +36,9 @@ export class DualMotorSystem {
     });
   }
 
-  render(ctx) {
+  render(ctx, level = 1) {
     for (const m of this.motors) {
+      if (m.level4Only && level < 4) continue;
       ctx.save();
       ctx.translate(m.x, m.y);
 

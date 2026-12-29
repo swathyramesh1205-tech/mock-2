@@ -136,7 +136,7 @@ export class Game {
     const wasLocked = this.balancer.targetLocked;
     this.balancer.update(dt, this.potentiometers, this.motors);
     if (!wasLocked && this.balancer.targetLocked && this.sound) {
-      this.sound.playSurge();
+      this.sound.playLockChime();
     }
     this.updateTutorial();
     this.updatePlayer(dt);
@@ -275,6 +275,13 @@ export class Game {
       ctx.arc(0, 0, p.radius + 9, 0, Math.PI * 2);
       ctx.fillStyle = "rgba(56, 232, 255, 0.25)";
       ctx.fill();
+    } else {
+      const aura = p.radius + 3 + Math.sin(this.time * 4) * 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, aura, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(56, 232, 255, 0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
 
     ctx.beginPath();

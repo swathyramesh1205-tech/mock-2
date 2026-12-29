@@ -20,6 +20,9 @@ export class Game {
     this.time = 0;
     this.score = 0;
     this.levelTimer = 0;
+    this.result = null; // "win" | "loss" | null
+    this.onLevelEnd = null;
+    this.unlockedLevel = this.loadProgress();
 
     this.aqueducts = new BraidedAqueductSystem(this.width, this.height);
     this.potentiometers = new PotentiometerArray(this.width, this.height);
@@ -43,12 +46,35 @@ export class Game {
     };
   }
 
+  loadProgress() {
+    try {
+      const saved = Number(localStorage.getItem("ccv_unlocked_level"));
+      return saved >= 1 && saved <= 5 ? saved : 1;
+    } catch {
+      return 1;
+    }
+  }
+
+  saveProgress(level) {
+    if (level > this.unlockedLevel && level <= 5) {
+      this.unlockedLevel = level;
+      try {
+        localStorage.setItem("ccv_unlocked_level", String(this.unlockedLevel));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }
+
   startLevel(level = 1) {
     this.level = level;
     this.started = true;
     this.paused = false;
+    this.result = null;
     this.levelTimer = 0;
     this.score = 0;
+    this.balancer.lockProgress = 0;
+    this.balancer.targetLocked = false;
     this.player.x = this.width * 0.2;
     this.player.y = this.height * 0.5;
     this.player.vx = 0;
@@ -116,7 +142,7 @@ export class Game {
       this.paused = !this.paused;
     }
 
-    if (this.paused) {
+    if (this.paused || this.result) {
       this.input.endFrame();
       return;
     }
@@ -135,8 +161,14 @@ export class Game {
     this.motors.update(dt, this.potentiometers, this.level);
     const wasLocked = this.balancer.targetLocked;
     this.balancer.update(dt, this.potentiometers, this.motors);
-    if (!wasLocked && this.balancer.targetLocked && this.sound) {
-      this.sound.playLockChime();
+    if (!wasLocked && this.balancer.targetLocked) {
+      if (this.sound) this.sound.playLockChime();
+      this.result = "win";
+      this.saveProgress(this.level + 1);
+      if (this.onLevelEnd) this.onLevelEnd("win", this.score, this.level);
+    } else if (this.level > 1 && this.levelTimer >= 90 && !this.result) {
+      this.result = "loss";
+      if (this.onLevelEnd) this.onLevelEnd("loss", this.score, this.level);
     }
     this.updateTutorial();
     this.updatePlayer(dt);

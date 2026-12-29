@@ -1,3 +1,5 @@
+import { BraidedAqueductSystem } from "./aqueduct.js";
+
 export class Game {
   constructor(canvas, input) {
     this.canvas = canvas;
@@ -8,6 +10,8 @@ export class Game {
     this.height = canvas.height;
     this.paused = false;
     this.time = 0;
+
+    this.aqueducts = new BraidedAqueductSystem(this.width, this.height);
 
     this.player = {
       x: this.width * 0.2,
@@ -35,6 +39,7 @@ export class Game {
     }
 
     this.time += dt;
+    this.aqueducts.update(dt);
     this.updatePlayer(dt);
     this.input.endFrame();
   }
@@ -114,7 +119,7 @@ export class Game {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    this.renderCanal(ctx);
+    this.aqueducts.render(ctx, this.time);
     this.renderPlayer(ctx);
     this.renderOverlay(ctx);
   }

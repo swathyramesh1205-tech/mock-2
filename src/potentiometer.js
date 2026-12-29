@@ -3,16 +3,17 @@ export class PotentiometerArray {
     this.width = width;
     this.height = height;
     this.activeWiper = null;
+    this.selectedIdx = 0;
 
     // Array of 4 interactive potentiometers along the bottom-right & top-right banks
     this.vin = 12.0;
     this.rTotal = 10000;
     this.rLoad = 50000;
     this.pots = [
-      { id: "P1", x: width - 190, y: 12, len: 110, value: 0.45, target: 0.65, label: "CH-1" },
-      { id: "P2", x: width - 190, y: height - 24, len: 110, value: 0.70, target: 0.50, label: "CH-2" },
-      { id: "P3", x: width - 330, y: 12, len: 110, value: 0.30, target: 0.80, label: "CH-3" },
-      { id: "P4", x: width - 330, y: height - 24, len: 110, value: 0.55, target: 0.40, label: "GATE" }
+      { id: "P1", x: width - 190, y: 12, len: 110, value: 0.45, targetValue: 0.45, target: 0.65, label: "CH-1" },
+      { id: "P2", x: width - 190, y: height - 24, len: 110, value: 0.70, targetValue: 0.70, target: 0.50, label: "CH-2" },
+      { id: "P3", x: width - 330, y: 12, len: 110, value: 0.30, targetValue: 0.30, target: 0.80, label: "CH-3" },
+      { id: "P4", x: width - 330, y: height - 24, len: 110, value: 0.55, targetValue: 0.55, target: 0.40, label: "GATE" }
     ];
   }
 
@@ -38,6 +39,7 @@ export class PotentiometerArray {
     const pot = this.hitTest(mx, my);
     if (pot) {
       this.activeWiper = pot;
+      this.selectedIdx = this.pots.indexOf(pot);
       this.updateWiperValue(pot, mx);
       return true;
     }
@@ -56,7 +58,31 @@ export class PotentiometerArray {
 
   updateWiperValue(pot, mx) {
     const raw = (mx - pot.x) / pot.len;
-    pot.value = Math.max(0, Math.min(1, raw));
+    pot.targetValue = Math.max(0, Math.min(1, raw));
+  }
+
+  update(dt, input) {
+    if (input) {
+      if (input.wasPressed("Digit1")) this.selectedIdx = 0;
+      if (input.wasPressed("Digit2")) this.selectedIdx = 1;
+      if (input.wasPressed("Digit3")) this.selectedIdx = 2;
+      if (input.wasPressed("Digit4")) this.selectedIdx = 3;
+
+      const selected = this.pots[this.selectedIdx];
+      if (selected) {
+        let delta = 0;
+        if (input.isDown("BracketLeft") || input.isDown("Minus")) delta -= 1;
+        if (input.isDown("BracketRight") || input.isDown("Equal")) delta += 1;
+        if (delta !== 0) {
+          selected.targetValue = Math.max(0, Math.min(1, selected.targetValue + delta * 0.65 * dt));
+        }
+      }
+    }
+
+    const smoothing = 1 - Math.exp(-16 * dt);
+    for (const pot of this.pots) {
+      pot.value += (pot.targetValue - pot.value) * smoothing;
+    }
   }
 
   computeVoltageDivision(pot) {

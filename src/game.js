@@ -65,6 +65,7 @@ export class Game {
 
     this.time += dt;
     this.aqueducts.update(dt);
+    this.potentiometers.update(dt, this.input);
     this.updatePlayer(dt);
     this.input.endFrame();
   }

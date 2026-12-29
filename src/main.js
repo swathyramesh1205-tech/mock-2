@@ -9,13 +9,47 @@ const game = new Game(canvas, input, sound);
 
 const menuOverlay = document.getElementById("menu-overlay");
 const instructionsOverlay = document.getElementById("instructions-overlay");
+const resultOverlay = document.getElementById("result-overlay");
+const resultTitle = document.getElementById("result-title");
+const resultSubtitle = document.getElementById("result-subtitle");
 const startBtn = document.getElementById("start-btn");
 const instructionsBtn = document.getElementById("instructions-btn");
 const closeInstructionsBtn = document.getElementById("close-instructions-btn");
+const restartBtn = document.getElementById("restart-btn");
+const menuBtn = document.getElementById("menu-btn");
 const soundBtn = document.getElementById("sound-btn");
 const levelButtons = document.querySelectorAll(".level-btn");
 
 let selectedLevel = 1;
+
+function refreshLevelLocks() {
+  levelButtons.forEach((btn) => {
+    const lvl = Number(btn.dataset.level) || 1;
+    btn.disabled = lvl > game.unlockedLevel;
+  });
+}
+
+refreshLevelLocks();
+
+game.onLevelEnd = (outcome, score, level) => {
+  refreshLevelLocks();
+  resultTitle.textContent = outcome === "win" ? `LEVEL ${level} COMPLETE!` : "CONFLUENCE OVERLOAD";
+  resultSubtitle.textContent = `Score: ${score}`;
+  resultOverlay.classList.remove("hidden");
+};
+
+restartBtn.addEventListener("click", () => {
+  sound.playClick();
+  resultOverlay.classList.add("hidden");
+  game.startLevel(selectedLevel);
+});
+
+menuBtn.addEventListener("click", () => {
+  sound.playClick();
+  resultOverlay.classList.add("hidden");
+  refreshLevelLocks();
+  menuOverlay.classList.remove("hidden");
+});
 
 levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {

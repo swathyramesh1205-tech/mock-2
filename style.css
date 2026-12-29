@@ -158,10 +158,15 @@ body {
 }
 
 .level-btn.active,
-.level-btn:hover {
+.level-btn:hover:not(:disabled) {
   background: #173a52;
   color: #ffffff;
   border-color: #38e8ff;
+}
+
+.level-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
 }
 
 .menu-actions {
